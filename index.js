@@ -248,6 +248,40 @@ class Queue {
     }
 }
 
+// secondsToTime 秒数转 时:分:秒
+function secondsToTime(seconds) {
+  const h = Math.floor(seconds / 3600);
+  const m = Math.floor((seconds % 3600) / 60);
+  const s = seconds % 60;
+  return [String(h).padStart(2, '0'), String(m).padStart(2, '0'), s.toFixed(2).padStart(5, '0')].join(':');
+}
+
+// 随机获取数组索引
+function getRandomIndexes(length, n) {
+  if (n <= 0 || n > length) return [];
+  const indexes = Array.from({ length }, (_, i) => i); // 生成 [0, 1, 2, ..., length-1]
+  // 只做前 n 次交换（部分 Fisher-Yates）
+  for (let i = 0; i < n; i++) {
+    const j = i + Math.floor(Math.random() * (length - i));
+    [indexes[i], indexes[j]] = [indexes[j], indexes[i]];
+  }
+  return indexes.slice(0, n);
+}
+
+// URLSearchParams 链式调用
+function chainURLSearchParams(init) {
+  const params = new URLSearchParams(init);
+  const methods = ['set', 'append', 'delete'];
+  methods.forEach(method => {
+    const original = params[method].bind(params);
+    params[method] = (...args) => {
+      original(...args);
+      return params;
+    };
+  });
+  return params;
+}
+
 module.exports = {
     PromiseAnyway,
     Queue,
@@ -272,6 +306,9 @@ module.exports = {
     flatHash,
     range,
     replaceParam,
+    secondsToTime,
+    getRandomIndexes,
+    chainURLSearchParams,
     SECOND,
     MINUTE,
     HOUR,
